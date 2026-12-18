@@ -1,0 +1,15 @@
+{
+  "vaultPath": "C:\\Users\\SeuUsuario\\Documents\\MeuVault",
+  "outputFolder": "AI/{platform}",
+  "profileDir": "%LOCALAPPDATA%\\chat2md\\profile",
+  "stateFile": "%LOCALAPPDATA%\\chat2md\\state.json",
+  "headless": false,
+  "maxPerRun": 50,
+  "delayMs": [2000, 5000],
+  "platforms": {
+    "gemini":     { "enabled": true },
+    "claude":     { "enabled": false },
+    "chatgpt":    { "enabled": false },
+    "perplexity": { "enabled": false }
+  }
+}
