@@ -1,0 +1,54 @@
+# ChatToMdCli
+
+`chat2md` é uma ferramenta de linha de comando que exporta as **suas próprias** conversas do Gemini, Claude, ChatGPT e Perplexity como notas Markdown num vault do Obsidian (ou em qualquer pasta).
+
+Ela abre um Chrome local com um perfil dedicado em que você já fez login, lê as conversas da sua conta e grava cada uma em um arquivo `.md` com frontmatter. Um arquivo de estado garante que só as conversas novas ou alteradas sejam regravadas.
+
+> **Status:** em desenvolvimento. Ainda não há extratores prontos.
+
+## Avisos importantes
+
+- **Somente os seus dados.** A ferramenta serve apenas para exportar conversas da sua própria conta. Não a use para acessar contas ou dados de terceiros.
+- **Sem afiliação.** Este projeto não tem afiliação, endosso ou patrocínio do Google, da Anthropic, da OpenAI nem da Perplexity. Os nomes dos produtos pertencem aos respectivos donos.
+- **Termos de uso.** Os termos dessas plataformas restringem o acesso automatizado. A ferramenta foi pensada para uso pessoal e de baixo volume: uma conversa por vez, com pausas aleatórias entre as requisições e um limite por execução. Avalie você mesmo se o uso é adequado à sua situação. O uso é por sua conta e risco.
+- **Endpoints não documentados.** Alguns extratores usam endpoints internos que os próprios sites usam e que não são documentados. Eles podem mudar ou quebrar sem aviso.
+- **Seus dados ficam na sua máquina.** O perfil do navegador (com os cookies de login) e o arquivo de estado ficam em `%LOCALAPPDATA%\chat2md`, fora do repositório. Nada é enviado a terceiros.
+
+## Requisitos
+
+- Windows com o Google Chrome instalado
+- Node.js 22 ou mais recente
+
+## Instalação
+
+```powershell
+git clone https://github.com/RodolfoGaspar/ChatToMdCli.git
+cd ChatToMdCli
+npm install
+npm run build
+```
+
+## Configuração
+
+Copie `chat2md.config.example.json` para `chat2md.config.json` e ajuste `vaultPath`. O `chat2md.config.json` é ignorado pelo git.
+
+## Uso
+
+```text
+chat2md login                       # abre o Chrome normal no perfil dedicado para você fazer login
+chat2md sync [--platform gemini] [--full] [--limit 20] [--dry-run]
+chat2md status                      # conversas por plataforma, último sync e erros
+chat2md check <platform> <url>      # extrai uma conversa e imprime o Markdown (diagnóstico)
+```
+
+Feche a janela aberta pelo `login` antes de rodar o `sync`: dois Chromes não podem usar o mesmo perfil ao mesmo tempo.
+
+## Limitações
+
+- Exporta só o ramo ativo de conversas com mensagens editadas.
+- Imagens, anexos e blocos de raciocínio não são baixados na primeira versão.
+- Mudanças de layout ou de API nas plataformas podem quebrar um extrator até que ele seja atualizado.
+
+## Licença
+
+[MIT](LICENSE). Partes do código podem ser adaptadas de projetos de terceiros. Os avisos de licença ficam em `THIRD_PARTY_NOTICES.md`.
