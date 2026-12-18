@@ -1,0 +1,36 @@
+# Dependências e build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Configuração pessoal (contém o caminho do vault)
+chat2md.config.json
+
+# Perfil do navegador, cookies e estado (nunca versionar)
+profile/
+chrome-profile/
+user-data-dir/
+state.json
+*.state.json
+cookies*.json
+storage-state*.json
+
+# Conversas reais exportadas ou capturadas
+exports/
+output/
+captures/
+*.har
+
+# Arquivos temporários e de ambiente
+*.md.tmp
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Configuração local de ferramentas
+.claude/settings.local.json
+.vscode/
+.idea/
