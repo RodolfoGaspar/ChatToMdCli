@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Extrator do ChatGPT pela API interna do site: só o ramo ativo, código e saída da análise de dados, citações da busca trocadas pelos links, datas e modelo no frontmatter. Token novo a cada execução e de novo se a API responder 401; espera e tenta de novo quando ela responde 429.
 - Extrator do Gemini: listagem pela barra lateral, histórico completo por rolagem, código, tabelas, fórmulas e relatórios do Deep Research com as fontes usadas.
 - `THIRD_PARTY_NOTICES.md`, com o aviso de licença dos seletores adaptados.
 

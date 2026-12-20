@@ -1,0 +1,371 @@
+{
+  "title": "Receita de bolo de caneca",
+  "create_time": 1765800000.123456,
+  "update_time": 1765800385.123456,
+  "mapping": {
+    "client-created-root": {
+      "id": "client-created-root",
+      "message": null,
+      "parent": null,
+      "children": [
+        "n-sistema"
+      ]
+    },
+    "n-sistema": {
+      "id": "n-sistema",
+      "message": {
+        "id": "n-sistema",
+        "author": {
+          "role": "system",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": null,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "client-created-root",
+      "children": [
+        "n-u1"
+      ]
+    },
+    "n-u1": {
+      "id": "n-u1",
+      "message": {
+        "id": "n-u1",
+        "author": {
+          "role": "user",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800037.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "multimodal_text",
+          "parts": [
+            {
+              "content_type": "image_asset_pointer",
+              "asset_pointer": "sediment://file_ficticio01",
+              "mime_type": "image/png",
+              "size_bytes": 1024,
+              "width": 64,
+              "height": 64,
+              "metadata": {}
+            },
+            "Como faço um bolo de caneca? Segue a foto da minha caneca."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {},
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-sistema",
+      "children": [
+        "n-pensou"
+      ]
+    },
+    "n-pensou": {
+      "id": "n-pensou",
+      "message": {
+        "id": "n-pensou",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800075.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "thoughts",
+          "thoughts": [
+            {
+              "summary": "Planejando",
+              "content": "raciocínio interno fictício",
+              "chunks": [],
+              "finished": true
+            }
+          ],
+          "source_analysis_msg_id": "x"
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-5"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-u1",
+      "children": [
+        "n-resumo"
+      ]
+    },
+    "n-resumo": {
+      "id": "n-resumo",
+      "message": {
+        "id": "n-resumo",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800112.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "reasoning_recap",
+          "content": "Pensou por 2s"
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-5"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-pensou",
+      "children": [
+        "n-a1"
+      ]
+    },
+    "n-a1": {
+      "id": "n-a1",
+      "message": {
+        "id": "n-a1",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800150.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "Misture **4 colheres** de farinha, 2 de açúcar e 1 ovo.\n\n- Leve ao micro-ondas por 90 s."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-5",
+          "resolved_model_slug": "gpt-ficticio-5-mini"
+        },
+        "recipient": "all",
+        "channel": "final"
+      },
+      "parent": "n-resumo",
+      "children": [
+        "n-u2-velha",
+        "n-u2"
+      ]
+    },
+    "n-u2-velha": {
+      "id": "n-u2-velha",
+      "message": {
+        "id": "n-u2-velha",
+        "author": {
+          "role": "user",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800187.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "E sem ovo?"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {},
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-a1",
+      "children": [
+        "n-a2-velha"
+      ]
+    },
+    "n-a2-velha": {
+      "id": "n-a2-velha",
+      "message": {
+        "id": "n-a2-velha",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800225.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "Resposta do ramo antigo, que não deve aparecer."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-5"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-u2-velha",
+      "children": []
+    },
+    "n-u2": {
+      "id": "n-u2",
+      "message": {
+        "id": "n-u2",
+        "author": {
+          "role": "user",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800262.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "E se eu não tiver ovo?"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {},
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-a1",
+      "children": [
+        "n-oculta"
+      ]
+    },
+    "n-oculta": {
+      "id": "n-oculta",
+      "message": {
+        "id": "n-oculta",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800300.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "mensagem oculta de contexto"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-u2",
+      "children": [
+        "n-vazia"
+      ]
+    },
+    "n-vazia": {
+      "id": "n-vazia",
+      "message": {
+        "id": "n-vazia",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800337.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-6"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-oculta",
+      "children": [
+        "n-a2"
+      ]
+    },
+    "n-a2": {
+      "id": "n-a2",
+      "message": {
+        "id": "n-a2",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800375.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "Troque o ovo por 3 colheres de iogurte."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-6"
+        },
+        "recipient": "all",
+        "channel": "final"
+      },
+      "parent": "n-vazia",
+      "children": []
+    }
+  },
+  "moderation_results": [],
+  "current_node": "n-a2",
+  "conversation_id": "6a1f0c2e-0000-4000-8000-00000000a001",
+  "conversation_template_id": null,
+  "gizmo_id": null,
+  "gizmo_type": null,
+  "is_archived": false,
+  "default_model_slug": "auto",
+  "safe_urls": [],
+  "blocked_urls": []
+}

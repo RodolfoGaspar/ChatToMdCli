@@ -1,0 +1,371 @@
+{
+  "title": "Média de vendas fictícias",
+  "create_time": 1765800000.123456,
+  "update_time": 1765800385.123456,
+  "mapping": {
+    "client-created-root": {
+      "id": "client-created-root",
+      "message": null,
+      "parent": null,
+      "children": [
+        "n-sistema"
+      ]
+    },
+    "n-sistema": {
+      "id": "n-sistema",
+      "message": {
+        "id": "n-sistema",
+        "author": {
+          "role": "system",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": null,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "client-created-root",
+      "children": [
+        "n-u1"
+      ]
+    },
+    "n-u1": {
+      "id": "n-u1",
+      "message": {
+        "id": "n-u1",
+        "author": {
+          "role": "user",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800037.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "Calcule a média da coluna vendas do arquivo que enviei."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "attachments": [
+            {
+              "id": "file-ficticio",
+              "name": "vendas.csv"
+            }
+          ]
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-sistema",
+      "children": [
+        "n-intro"
+      ]
+    },
+    "n-intro": {
+      "id": "n-intro",
+      "message": {
+        "id": "n-intro",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800075.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "Vou carregar o arquivo."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-4"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-u1",
+      "children": [
+        "n-cod1"
+      ]
+    },
+    "n-cod1": {
+      "id": "n-cod1",
+      "message": {
+        "id": "n-cod1",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800112.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "code",
+          "language": "python3",
+          "text": "import pandas as pd\ndf = pd.read_csv(\"vendas.csv\")\ndf[\"vendas\"].mean()\n"
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-4"
+        },
+        "recipient": "xk3f9.ferramenta",
+        "channel": null
+      },
+      "parent": "n-intro",
+      "children": [
+        "n-saida1"
+      ]
+    },
+    "n-saida1": {
+      "id": "n-saida1",
+      "message": {
+        "id": "n-saida1",
+        "author": {
+          "role": "tool",
+          "name": "xk3f9.ferramenta",
+          "metadata": {}
+        },
+        "create_time": 1765800150.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "np.float64(42.5)"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-cod1",
+      "children": [
+        "n-cod2"
+      ]
+    },
+    "n-cod2": {
+      "id": "n-cod2",
+      "message": {
+        "id": "n-cod2",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800187.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "code",
+          "language": "unknown",
+          "text": "print(df[\"vendas\"].sum())"
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-4"
+        },
+        "recipient": "python",
+        "channel": "commentary"
+      },
+      "parent": "n-saida1",
+      "children": [
+        "n-saida2"
+      ]
+    },
+    "n-saida2": {
+      "id": "n-saida2",
+      "message": {
+        "id": "n-saida2",
+        "author": {
+          "role": "tool",
+          "name": "python",
+          "metadata": {}
+        },
+        "create_time": 1765800225.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "execution_output",
+          "text": "170\n"
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "aggregate_result": {
+            "status": "success"
+          }
+        },
+        "recipient": "all",
+        "channel": "commentary"
+      },
+      "parent": "n-cod2",
+      "children": [
+        "n-grafico"
+      ]
+    },
+    "n-grafico": {
+      "id": "n-grafico",
+      "message": {
+        "id": "n-grafico",
+        "author": {
+          "role": "tool",
+          "name": "xk3f9.ferramenta",
+          "metadata": {}
+        },
+        "create_time": 1765800262.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "multimodal_text",
+          "parts": [
+            {
+              "content_type": "image_asset_pointer",
+              "asset_pointer": "sediment://file_grafico_ficticio",
+              "mime_type": "image/png",
+              "size_bytes": 2048,
+              "width": 640,
+              "height": 480,
+              "metadata": {}
+            }
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {},
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-saida2",
+      "children": [
+        "n-chamada"
+      ]
+    },
+    "n-chamada": {
+      "id": "n-chamada",
+      "message": {
+        "id": "n-chamada",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800300.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "{\"path\":\"/mnt/data\"}"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-4"
+        },
+        "recipient": "xk3f9.ferramenta",
+        "channel": null
+      },
+      "parent": "n-grafico",
+      "children": [
+        "n-erro"
+      ]
+    },
+    "n-erro": {
+      "id": "n-erro",
+      "message": {
+        "id": "n-erro",
+        "author": {
+          "role": "tool",
+          "name": "xk3f9.ferramenta",
+          "metadata": {}
+        },
+        "create_time": 1765800337.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "system_error",
+          "name": "Erro",
+          "text": "falha fictícia"
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {},
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-chamada",
+      "children": [
+        "n-final"
+      ]
+    },
+    "n-final": {
+      "id": "n-final",
+      "message": {
+        "id": "n-final",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800375.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "A média é **42,5** e a soma é 170."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-4",
+          "resolved_model_slug": "gpt-ficticio-4o"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-erro",
+      "children": []
+    }
+  },
+  "moderation_results": [],
+  "current_node": "n-final",
+  "conversation_id": "6a1f0c2e-0000-4000-8000-00000000c003",
+  "conversation_template_id": null,
+  "gizmo_id": null,
+  "gizmo_type": null,
+  "is_archived": false,
+  "default_model_slug": "gpt-ficticio-padrao",
+  "safe_urls": [],
+  "blocked_urls": []
+}
