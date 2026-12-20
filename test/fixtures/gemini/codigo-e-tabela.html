@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- Fixture fictícia: estrutura do Gemini, texto inventado. -->
+<html lang="pt-BR">
+<head><title>Contador de maçãs - Google Gemini</title></head>
+<body>
+<infinite-scroller data-test-id="chat-history-container" class="chat-history">
+  <div class="conversation-container message-actions-hover-boundary" id="aaaa000000000001">
+    <user-query>
+      <span class="user-query-container">
+        <h2 class="cdk-visually-hidden">Você disse</h2>
+        <div class="query-text gds-body-l">
+          <p class="query-text-line">Como conto maçãs em Python?</p>
+          <p class="query-text-line"><br></p>
+          <p class="query-text-line">Mostre também uma tabela.</p>
+        </div>
+        <button aria-label="Editar"><mat-icon>edit</mat-icon></button>
+      </span>
+    </user-query>
+    <model-response>
+      <div class="response-container">
+        <model-thoughts><button>Mostrar raciocínio</button><div class="markdown">Raciocínio inventado.</div></model-thoughts>
+        <message-content class="model-response-text">
+          <div class="markdown markdown-main-panel" dir="ltr">
+            <p>Use a função <code>len</code>:</p>
+            <response-element>
+              <code-block>
+                <div class="code-block">
+                  <div class="formatted-code-block-internal-container"><div class="animated-opacity"><div class="code-block-decoration header-formatted gds-title-s"><span>Python</span><div class="buttons"><button aria-label="Copiar código"><mat-icon>content_copy</mat-icon></button></div></div><pre><code role="group" class="code-container formatted"><span class="hljs-built_in">print</span>(<span class="hljs-built_in">len</span>([<span class="hljs-string">"fuji"</span>, <span class="hljs-string">"gala"</span>]))
+</code></pre></div></div>
+                </div>
+              </code-block>
+            </response-element>
+            <response-element>
+              <table-block>
+                <div class="table-block has-export-button">
+                  <div class="table-content"><table><thead><tr><th><span>Tipo</span></th><th><span>Total</span></th></tr></thead><tbody><tr><td><span><b>Fuji</b></span></td><td><span>3</span></td></tr><tr><td><span>Gala</span></td><td><span>5</span></td></tr></tbody></table></div>
+                  <div class="table-footer hide-on-print hide-from-message-actions"><button>Exportar para as Planilhas</button></div>
+                </div>
+              </table-block>
+            </response-element>
+            <response-element>
+              <code-block><div class="code-block"><div class="code-block-decoration"><span>Snippet de código</span></div><pre><code class="code-container formatted">maçã = 1</code></pre></div></code-block>
+            </response-element>
+            <response-element>
+              <rich-list-card>
+                <div class="entity-heading"><img class="thumbnail" src="https://example.invalid/fuji.png"><div class="details"><div class="title">Banca Fictícia</div>
+                  <rich-list-row><div class="row"><span class="row-text">4,5 estrelas</span></div></rich-list-row>
+                  <rich-list-row><div class="row"><span class="row-text">Rua Inventada, 1</span></div></rich-list-row>
+                </div></div>
+                <selection-button><label><input type="checkbox"></label></selection-button>
+              </rich-list-card>
+            </response-element>
+            <response-element><elicitations><button>Pergunta sugerida</button><span>Quer saber mais?</span></elicitations></response-element>
+            <p>A soma é <span class="math-inline" data-math="3 + 5 = 8"><span class="katex"><span class="katex-html" aria-hidden="true">3+5=8</span></span></span>.</p>
+            <div class="math-block" data-math="\sum_{i=1}^{n} i"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true">soma</span></span></span></div>
+          </div>
+        </message-content>
+        <message-actions><button>Gostei</button><button>Não gostei</button></message-actions>
+      </div>
+    </model-response>
+  </div>
+</infinite-scroller>
+</body>
+</html>

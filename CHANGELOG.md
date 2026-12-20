@@ -1,0 +1,23 @@
+# Histórico de mudanças
+
+## Não lançado
+
+### Adicionado
+
+- Extrator do Gemini: listagem pela barra lateral, histórico completo por rolagem, código, tabelas, fórmulas e relatórios do Deep Research com as fontes usadas.
+- `THIRD_PARTY_NOTICES.md`, com o aviso de licença dos seletores adaptados.
+
+### Alterado
+
+- O nome da nota passa a ser só o título da conversa. Se já houver outra nota com o mesmo nome, entra um trecho do id.
+- O campo `created` fica em branco quando a plataforma não informa a data de criação.
+- As notas já exportadas são convertidas para o novo formato no próximo `sync`. O que estiver abaixo de `<!-- chat2md:fim -->` é preservado.
+- Conversas fixadas não contam para a parada após 5 conversas seguidas sem mudança.
+
+### Corrigido
+
+- A gravação tenta de novo quando o Windows segura o arquivo por um instante.
+
+### Limites conhecidos
+
+- Conversas dentro de Gems foram testadas só com dados fictícios.
