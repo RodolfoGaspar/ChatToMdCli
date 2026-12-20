@@ -41,7 +41,9 @@ export const GENERATED_IMAGE = 'generated-image';
 export const SIDEBAR_LINKS = 'a[href*="/app/"], a[href*="/gem/"]';
 export const SIDEBAR_ITEM = '[data-test-id="conversation"]';
 export const SIDEBAR_PIN = '.conversation-pin-icon';
-export const SIDEBAR_MENU_BUTTON = '[data-test-id="side-nav-menu-button"]';
+/** Recolhida, a barra mantém os itens, mas sem os links. */
+export const SIDEBAR_COLLAPSED = 'bard-sidenav.collapsed';
+export const SIDEBAR_MENU_BUTTON = 'button[data-test-id="side-nav-sparkle-button"]';
 
 export const PROMPT_BOX = 'rich-textarea [contenteditable="true"], [role="textbox"][contenteditable="true"]';
 export const SIGN_IN_LINK = 'a[href*="accounts.google.com/ServiceLogin"]';

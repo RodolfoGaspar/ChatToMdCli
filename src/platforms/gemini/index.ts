@@ -9,6 +9,7 @@ import {
   REPORT_CONTENT,
   REPORT_PANEL,
   SELECTORS,
+  SIDEBAR_COLLAPSED,
   SIDEBAR_LINKS,
   SIDEBAR_MENU_BUTTON,
   SIGN_IN_LINK,
@@ -34,6 +35,19 @@ async function waitFor(page: Page, selector: string, timeout: number): Promise<b
   } catch {
     return false;
   }
+}
+
+/** Abre a barra lateral, se estiver recolhida, e espera os links das conversas. */
+async function openSidebar(page: Page): Promise<boolean> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (await waitFor(page, SIDEBAR_LINKS, 5_000)) return true;
+    const menu = page.locator(SIDEBAR_MENU_BUTTON).first();
+    if ((await page.locator(SIDEBAR_COLLAPSED).count()) > 0 && (await menu.count()) > 0) {
+      // O botão só aparece com o mouse em cima, então o clique vai direto no elemento.
+      await menu.evaluate((el) => (el as HTMLElement).click());
+    }
+  }
+  return waitFor(page, SIDEBAR_LINKS, 5_000);
 }
 
 async function countSidebar(page: Page): Promise<number> {
@@ -135,10 +149,8 @@ export const gemini: Extractor = {
   async *listConversations(page, limit) {
     if (!page.url().startsWith(HOME)) await page.goto(HOME, { waitUntil: 'domcontentloaded' });
     await waitFor(page, PROMPT_BOX, LOAD_TIMEOUT_MS);
-    if (!(await waitFor(page, SIDEBAR_LINKS, 5_000))) {
-      const menu = page.locator(SIDEBAR_MENU_BUTTON).first();
-      if ((await menu.count()) > 0) await menu.click();
-      await waitFor(page, SIDEBAR_LINKS, 5_000);
+    if (!(await openSidebar(page))) {
+      throw new Error('nenhuma conversa na barra lateral: a conta está vazia ou o layout do Gemini mudou');
     }
 
     await scrollUntilStable({
