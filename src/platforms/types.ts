@@ -21,6 +21,8 @@ export interface ConversationRef {
   title?: string;
   /** ISO 8601, quando a plataforma informa. */
   updatedAt?: string;
+  /** Fixada no topo da lista, fora da ordem de recência. */
+  pinned?: boolean;
 }
 
 export interface Message {

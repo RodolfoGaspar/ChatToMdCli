@@ -3,7 +3,7 @@ import { outputFolderFor, type Config } from './config.js';
 import type { Logger } from './log.js';
 import type { ConversationRef, Extractor } from './platforms/types.js';
 import { getEntry, setEntry, type State } from './state.js';
-import { contentHash, writeNote } from './writer.js';
+import { contentHash, NOTE_FORMAT, writeNote } from './writer.js';
 
 /** Para de paginar depois de tantas conversas seguidas sem mudança. */
 export const UNCHANGED_STOP_AFTER = 5;
@@ -44,6 +44,11 @@ function refUnchanged(ref: ConversationRef, entryUpdatedAt: string | null | unde
   return ref.updatedAt !== undefined && entryUpdatedAt !== undefined && entryUpdatedAt === ref.updatedAt;
 }
 
+/** As fixadas vêm antes das recentes, então não indicam que o resto da lista é antigo. */
+function countsForStop(ref: ConversationRef): boolean {
+  return ref.pinned !== true;
+}
+
 export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Promise<SyncResult> {
   const { config, state, extractor, page, log } = deps;
   const sleep = deps.sleep ?? defaultSleep;
@@ -64,17 +69,19 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
 
   for await (const ref of extractor.listConversations(page, listLimit)) {
     const entry = getEntry(state, platform, ref.id);
+    const formatCurrent = entry?.noteFormat === NOTE_FORMAT;
 
     // No backfill (--full), o que já está no estado é pulado sem abrir quando a
     // plataforma não informa updatedAt; senão cada execução gastaria o maxPerRun
     // reabrindo as mesmas conversas e nunca chegaria às antigas.
     const skip =
       entry !== undefined &&
+      formatCurrent &&
       (refUnchanged(ref, entry.updatedAt) || (opts.full === true && ref.updatedAt === undefined));
     if (skip) {
       result.unchanged++;
       if (opts.full) continue;
-      if (++streak >= UNCHANGED_STOP_AFTER) {
+      if (countsForStop(ref) && ++streak >= UNCHANGED_STOP_AFTER) {
         result.stoppedBy = 'unchanged';
         break;
       }
@@ -94,7 +101,7 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
       const hash = contentHash(platform, conv);
       const syncedAt = now();
 
-      if (entry && entry.contentHash === hash) {
+      if (entry && formatCurrent && entry.contentHash === hash) {
         result.unchanged++;
         if (!opts.dryRun) {
           setEntry(state, platform, ref.id, {
@@ -104,7 +111,7 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
           });
           await deps.persistState();
         }
-        if (++streak >= UNCHANGED_STOP_AFTER && !opts.full) {
+        if (countsForStop(ref) && ++streak >= UNCHANGED_STOP_AFTER && !opts.full) {
           result.stoppedBy = 'unchanged';
           break;
         }
@@ -112,7 +119,9 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
       }
 
       streak = 0;
-      const createdAt = new Date(conv.createdAt ?? entry?.createdAt ?? syncedAt.toISOString());
+      // Nas notas antigas, createdAt podia ser só a data do primeiro sync.
+      const created = conv.createdAt ?? (formatCurrent ? entry?.createdAt : undefined);
+      const createdAt = created === undefined ? undefined : new Date(created);
       const written = await writeNote({
         vaultPath: config.vaultPath,
         folder,
@@ -130,11 +139,12 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
         setEntry(state, platform, ref.id, {
           title: conv.title,
           updatedAt: conv.updatedAt ?? ref.updatedAt ?? null,
-          createdAt: createdAt.toISOString(),
+          createdAt: createdAt?.toISOString(),
           contentHash: hash,
           messageCount: conv.messages.length,
           file: written.file,
           lastSyncedAt: syncedAt.toISOString(),
+          noteFormat: NOTE_FORMAT,
         });
         await deps.persistState();
       }

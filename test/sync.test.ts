@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { appendFile, readdir, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
 import { describe, expect, it } from 'vitest';
@@ -12,7 +12,7 @@ import { fakeConversation, tempDir } from './helpers.js';
 const page = {} as Page;
 
 /** Extrator fictício com conversas em memória, da mais recente para a mais antiga. */
-function fakeExtractor(convs: Conversation[], opts: { withUpdatedAt?: boolean; failIds?: string[] } = {}) {
+function fakeExtractor(convs: Conversation[], opts: { withUpdatedAt?: boolean; failIds?: string[]; pinnedIds?: string[] } = {}) {
   const fetched: string[] = [];
   const extractor: Extractor = {
     platform: 'claude',
@@ -22,6 +22,7 @@ function fakeExtractor(convs: Conversation[], opts: { withUpdatedAt?: boolean; f
       for (const c of convs.slice(0, limit)) {
         const ref: ConversationRef = { id: c.id, url: c.url };
         if (opts.withUpdatedAt) ref.updatedAt = c.updatedAt;
+        if (opts.pinnedIds?.includes(c.id)) ref.pinned = true;
         yield ref;
       }
     },
@@ -104,6 +105,18 @@ describe('syncPlatform', () => {
     expect(fetched).toEqual([]);
   });
 
+  it('conversas fixadas sem mudança não contam para a parada', async () => {
+    const t = await setup();
+    const convs = makeConvs(12);
+    const pinnedIds = convs.slice(0, 5).map((c) => c.id);
+    await t.run(fakeExtractor(convs, { pinnedIds }).extractor);
+
+    convs[5] = { ...convs[5]!, messages: [{ role: 'user', markdown: 'nova' }] };
+    const r = await t.run(fakeExtractor(convs, { pinnedIds }).extractor);
+    // 5 fixadas + 5 seguidas depois da alterada.
+    expect(r).toMatchObject({ exported: 1, unchanged: 10, stoppedBy: 'unchanged' });
+  });
+
   it('com updatedAt, exporta só as que mudaram', async () => {
     const t = await setup();
     const convs = makeConvs(10);
@@ -181,12 +194,35 @@ describe('syncPlatform', () => {
     expect(r2).toMatchObject({ exported: 0, errors: 3, stoppedBy: 'errors' });
   });
 
-  it('usa a data do primeiro sync quando a plataforma não informa a criação', async () => {
+  it('não inventa a data de criação quando a plataforma não informa', async () => {
     const t = await setup();
     const convs = makeConvs(1).map((c) => ({ ...c, createdAt: undefined }));
     await t.run(fakeExtractor(convs).extractor);
     const entry = Object.values(t.state.platforms.claude ?? {})[0]!;
-    expect(entry.createdAt).toBe('2026-12-18T12:00:00.000Z');
-    expect(entry.file).toMatch(/^AI\/claude\/2026-12-18 /);
+    expect(entry.createdAt).toBeUndefined();
+    expect(entry.file).toBe('AI/claude/Conversa 0.md');
+  });
+
+  it.each([{ full: true }, { full: false }])('converte notas do formato antigo uma única vez (%o)', async (opts) => {
+    const t = await setup();
+    const convs = makeConvs(7).map((c) => ({ ...c, createdAt: undefined }));
+    await t.run(fakeExtractor(convs).extractor);
+
+    // Volta nome e estado ao formato antigo, com uma anotação do usuário.
+    for (const entry of Object.values(t.state.platforms.claude ?? {})) {
+      const old = entry.file.replace('AI/claude/', 'AI/claude/2026-12-18 ');
+      await rename(path.join(t.vault, entry.file), path.join(t.vault, old));
+      await appendFile(path.join(t.vault, old), 'Minha anotação.');
+      Object.assign(entry, { file: old, createdAt: '2026-12-18T12:00:00.000Z', noteFormat: undefined });
+    }
+
+    expect(await t.run(fakeExtractor(convs).extractor, opts)).toMatchObject({ exported: 7, unchanged: 0 });
+    const files = await readdir(path.join(t.vault, 'AI/claude'));
+    expect(files.sort()).toEqual(convs.map((c) => `${c.title}.md`));
+    const note = await readFile(path.join(t.vault, 'AI/claude/Conversa 0.md'), 'utf8');
+    expect(note).toContain('Minha anotação.');
+    expect(note).toMatch(/^created:$/m);
+
+    expect(await t.run(fakeExtractor(convs).extractor, opts)).toMatchObject({ exported: 0 });
   });
 });
