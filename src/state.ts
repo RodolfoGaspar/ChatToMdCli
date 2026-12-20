@@ -6,13 +6,15 @@ export interface StateEntry {
   title: string;
   /** updatedAt informado pela plataforma; null quando ela não informa. */
   updatedAt: string | null;
-  /** Data de criação usada no nome do arquivo (da plataforma ou do primeiro sync). */
-  createdAt: string;
+  /** Data de criação, quando a plataforma informa. */
+  createdAt?: string;
   contentHash: string;
   messageCount: number;
   /** Caminho da nota relativo ao vault, com barras normais. */
   file: string;
   lastSyncedAt: string;
+  /** NOTE_FORMAT usado na última gravação; ausente nas notas mais antigas. */
+  noteFormat?: number;
 }
 
 export interface RunInfo {

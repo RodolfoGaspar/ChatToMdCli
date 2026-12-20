@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { appendFile, readdir, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
 import { describe, expect, it } from 'vitest';
@@ -194,12 +194,35 @@ describe('syncPlatform', () => {
     expect(r2).toMatchObject({ exported: 0, errors: 3, stoppedBy: 'errors' });
   });
 
-  it('usa a data do primeiro sync quando a plataforma não informa a criação', async () => {
+  it('não inventa a data de criação quando a plataforma não informa', async () => {
     const t = await setup();
     const convs = makeConvs(1).map((c) => ({ ...c, createdAt: undefined }));
     await t.run(fakeExtractor(convs).extractor);
     const entry = Object.values(t.state.platforms.claude ?? {})[0]!;
-    expect(entry.createdAt).toBe('2026-12-18T12:00:00.000Z');
-    expect(entry.file).toMatch(/^AI\/claude\/2026-12-18 /);
+    expect(entry.createdAt).toBeUndefined();
+    expect(entry.file).toBe('AI/claude/Conversa 0.md');
+  });
+
+  it.each([{ full: true }, { full: false }])('converte notas do formato antigo uma única vez (%o)', async (opts) => {
+    const t = await setup();
+    const convs = makeConvs(7).map((c) => ({ ...c, createdAt: undefined }));
+    await t.run(fakeExtractor(convs).extractor);
+
+    // Volta nome e estado ao formato antigo, com uma anotação do usuário.
+    for (const entry of Object.values(t.state.platforms.claude ?? {})) {
+      const old = entry.file.replace('AI/claude/', 'AI/claude/2026-12-18 ');
+      await rename(path.join(t.vault, entry.file), path.join(t.vault, old));
+      await appendFile(path.join(t.vault, old), 'Minha anotação.');
+      Object.assign(entry, { file: old, createdAt: '2026-12-18T12:00:00.000Z', noteFormat: undefined });
+    }
+
+    expect(await t.run(fakeExtractor(convs).extractor, opts)).toMatchObject({ exported: 7, unchanged: 0 });
+    const files = await readdir(path.join(t.vault, 'AI/claude'));
+    expect(files.sort()).toEqual(convs.map((c) => `${c.title}.md`));
+    const note = await readFile(path.join(t.vault, 'AI/claude/Conversa 0.md'), 'utf8');
+    expect(note).toContain('Minha anotação.');
+    expect(note).toMatch(/^created:$/m);
+
+    expect(await t.run(fakeExtractor(convs).extractor, opts)).toMatchObject({ exported: 0 });
   });
 });

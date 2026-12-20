@@ -55,10 +55,9 @@ describe('shortId / buildFileName', () => {
     expect(shortId('0a1b2c3d-4e5f-6789-abcd-ef0123456789')).toBe('0a1b2c3d');
   });
 
-  it('monta AAAA-MM-DD Título (id8).md', () => {
-    expect(buildFileName(created, 'Plano: viagem?', 'c_3f9a1b2e7d6c')).toBe(
-      '2026-12-10 Plano viagem (3f9a1b2e).md',
-    );
+  it('usa só o título, com o id curto quando pedido', () => {
+    expect(buildFileName('Plano: viagem?')).toBe('Plano viagem.md');
+    expect(buildFileName('Plano: viagem?', 'c_3f9a1b2e7d6c')).toBe('Plano viagem (3f9a1b2e).md');
   });
 });
 
@@ -74,6 +73,12 @@ describe('renderNote', () => {
     expect(note).toContain('## 🤖 Gemini\n\nResposta de **exemplo**.');
     expect(note.endsWith(`${END_MARKER}\n`)).toBe(true);
     expect(note).not.toContain('chat2md_truncated');
+  });
+
+  it('deixa created em branco quando a plataforma não informa a data', () => {
+    const note = renderNote({ platform: 'gemini', conv: fakeConversation(), exportedAt: exported });
+    expect(note).toMatch(/^created:$/m);
+    expect(note).toMatch(/^exported: "2026-12-18T/m);
   });
 
   it('marca nota truncada', () => {
@@ -128,7 +133,7 @@ describe('writeNote', () => {
   it('grava a nota na pasta da plataforma', async () => {
     const vault = await tempDir();
     const r = await writeNote({ ...base, vaultPath: vault, conv: fakeConversation() });
-    expect(r).toEqual({ file: 'AI/gemini/2026-12-10 Plano de viagem (3f9a1b2e).md', renamed: false });
+    expect(r).toEqual({ file: 'AI/gemini/Plano de viagem.md', renamed: false });
     const text = await readFile(path.join(vault, r.file), 'utf8');
     expect(text).toContain('Pergunta de exemplo?');
   });
@@ -163,10 +168,48 @@ describe('writeNote', () => {
       previousFile: first.file,
     });
 
-    expect(r).toEqual({ file: 'AI/gemini/2026-12-10 Viagem ao litoral (3f9a1b2e).md', renamed: true });
+    expect(r).toEqual({ file: 'AI/gemini/Viagem ao litoral.md', renamed: true });
     const files = await readdir(path.join(vault, 'AI/gemini'));
-    expect(files).toEqual(['2026-12-10 Viagem ao litoral (3f9a1b2e).md']);
+    expect(files).toEqual(['Viagem ao litoral.md']);
     expect(await readFile(path.join(vault, r.file), 'utf8')).toContain('Anotação.');
+  });
+
+  it('não sobrescreve outra conversa com o mesmo título', async () => {
+    const vault = await tempDir();
+    const a = await writeNote({ ...base, vaultPath: vault, conv: fakeConversation() });
+    const other = fakeConversation({ id: 'c_aaaabbbbccccdddd', title: 'Plano de Viagem' });
+    const b = await writeNote({ ...base, vaultPath: vault, conv: other });
+    expect(b.file).toBe('AI/gemini/Plano de Viagem (aaaabbbb).md');
+
+    // Regravar mantém cada uma no seu arquivo.
+    const again = await writeNote({ ...base, vaultPath: vault, conv: other, previousFile: b.file });
+    expect(again).toEqual({ file: b.file, renamed: false });
+    expect(await readFile(path.join(vault, a.file), 'utf8')).toContain('c_3f9a1b2e7d6c5b4a');
+  });
+
+  it('não sobrescreve uma nota do usuário com o mesmo nome', async () => {
+    const vault = await tempDir();
+    await mkdir(path.join(vault, 'AI/gemini'), { recursive: true });
+    await writeFile(path.join(vault, 'AI/gemini/Plano de viagem.md'), 'nota minha');
+    const r = await writeNote({ ...base, vaultPath: vault, conv: fakeConversation() });
+    expect(r.file).toBe('AI/gemini/Plano de viagem (3f9a1b2e).md');
+    expect(await readFile(path.join(vault, 'AI/gemini/Plano de viagem.md'), 'utf8')).toBe('nota minha');
+  });
+
+  it('reconhece a própria nota mesmo sem o estado', async () => {
+    const vault = await tempDir();
+    const first = await writeNote({ ...base, vaultPath: vault, conv: fakeConversation() });
+    const again = await writeNote({ ...base, vaultPath: vault, conv: fakeConversation() });
+    expect(again.file).toBe(first.file);
+  });
+
+  it('aceita mudança só de maiúsculas no título', async () => {
+    const vault = await tempDir();
+    const first = await writeNote({ ...base, vaultPath: vault, conv: fakeConversation() });
+    const conv = fakeConversation({ title: 'Plano de Viagem' });
+    const r = await writeNote({ ...base, vaultPath: vault, conv, previousFile: first.file });
+    expect(r).toEqual({ file: 'AI/gemini/Plano de Viagem.md', renamed: true });
+    expect(await readdir(path.join(vault, 'AI/gemini'))).toEqual(['Plano de Viagem.md']);
   });
 
   it('não deixa arquivo .tmp para trás', async () => {

@@ -41,6 +41,8 @@ chat2md status                      # conversas por plataforma, último sync e e
 chat2md check <platform> <url>      # extrai uma conversa e imprime o Markdown (diagnóstico)
 ```
 
+Cada nota leva o título da conversa (`Título.md`). Se já houver outra nota com o mesmo nome, entra um trecho do id: `Título (3f9a1b2e).md`. O que você escrever abaixo da linha `<!-- chat2md:fim -->` é preservado.
+
 Feche a janela aberta pelo `login` antes de rodar o `sync`: dois Chromes não podem usar o mesmo perfil ao mesmo tempo.
 
 ## Limitações
@@ -48,7 +50,7 @@ Feche a janela aberta pelo `login` antes de rodar o `sync`: dois Chromes não po
 - Exporta só o ramo ativo de conversas com mensagens editadas.
 - Imagens, anexos e blocos de raciocínio não são baixados na primeira versão.
 - Gemini:
-  - não informa datas, então a data da nota é a da primeira exportação;
+  - não mostra datas na página, então o campo `created` fica em branco;
   - o nome do Gem não é exportado;
   - relatórios do Deep Research entram no fim da nota, com a lista de fontes usadas, mas sem a numeração das citações no texto;
   - documentos do Canvas e áudios aparecem só como uma marca com o título.
