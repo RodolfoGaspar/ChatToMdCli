@@ -4,7 +4,7 @@
 
 Ela abre um Chrome local com um perfil dedicado em que você já fez login, lê as conversas da sua conta e grava cada uma em um arquivo `.md` com frontmatter. Um arquivo de estado garante que só as conversas novas ou alteradas sejam regravadas.
 
-> **Status:** em desenvolvimento. O extrator do Gemini está implementado. Claude, ChatGPT e Perplexity ainda não.
+> **Status:** em desenvolvimento. Os extratores do Gemini e do Claude estão implementados. ChatGPT e Perplexity ainda não.
 
 ## Avisos importantes
 
@@ -54,6 +54,12 @@ Feche a janela aberta pelo `login` antes de rodar o `sync`: dois Chromes não po
   - o nome do Gem não é exportado;
   - relatórios do Deep Research entram no fim da nota, com a lista de fontes usadas, mas sem a numeração das citações no texto;
   - documentos do Canvas e áudios aparecem só como uma marca com o título.
+- Claude:
+  - usa a API interna JSON que o próprio claude.ai usa, chamada de dentro da página logada;
+  - chamadas de ferramentas (busca na web, leitura de páginas, conectores) aparecem como uma linha `> 🔧 …`, sem o resultado;
+  - anexos e imagens aparecem só pelo nome (`> 📎 arquivo.pdf`);
+  - o raciocínio do modelo (thinking) não é exportado;
+  - conversas de Projetos levam o nome do projeto no campo `project` do frontmatter.
 - Mudanças de layout ou de API nas plataformas podem quebrar um extrator até que ele seja atualizado.
 
 ## Licença
