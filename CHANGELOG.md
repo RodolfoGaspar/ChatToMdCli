@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Extrator do Claude pela API interna: só o ramo ativo de conversas editadas, ferramentas resumidas numa linha, anexos pelo nome, raciocínio de fora e nome do projeto no frontmatter. O sync é incremental por `updated_at` e a paginação da lista respeita `delayMs`.
 - Extrator do Gemini: listagem pela barra lateral, histórico completo por rolagem, código, tabelas, fórmulas e relatórios do Deep Research com as fontes usadas.
 - `THIRD_PARTY_NOTICES.md`, com o aviso de licença dos seletores adaptados.
 
