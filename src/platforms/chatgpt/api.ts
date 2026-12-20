@@ -28,7 +28,7 @@ const MAX_RETRY_AFTER_MS = 5 * 60_000;
 export interface ClientOptions {
   request: RawRequest;
   sleep: (ms: number) => Promise<void>;
-  /** Pausa entre as páginas da listagem, em ms. */
+  /** Pausa entre as páginas da listagem, quando o sync não oferece a dele. */
   pageDelay: () => number;
   backoffMs?: readonly number[];
 }
@@ -77,12 +77,16 @@ export class ChatgptClient {
     return r.body as T;
   }
 
-  /** Conversas da mais recente para a mais antiga, inclusive as de projetos. */
-  async *listConversations(limit: number): AsyncGenerator<ApiListItem> {
+  /**
+   * Conversas da mais recente para a mais antiga, inclusive as de projetos.
+   * `pause` é chamada entre as páginas (a do sync usa o `delayMs` da config).
+   */
+  async *listConversations(limit: number, pause?: () => Promise<void>): AsyncGenerator<ApiListItem> {
+    const wait = pause ?? (() => this.opts.sleep(this.opts.pageDelay()));
     let offset = 0;
     let yielded = 0;
     while (yielded < limit) {
-      if (offset > 0) await this.opts.sleep(this.opts.pageDelay());
+      if (offset > 0) await wait();
       // Os mesmos filtros que a página usa; hide_snorlax=false inclui as conversas de projetos.
       const qs = new URLSearchParams({
         offset: String(offset),

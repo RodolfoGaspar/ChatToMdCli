@@ -298,6 +298,18 @@ describe('chatgpt: cliente da API', () => {
     expect(listCalls[0]?.get('order')).toBe('updated');
     expect(listCalls[0]?.get('hide_snorlax')).toBe('false');
 
+    // Com a pausa do sync (delayMs), ela substitui a pausa padrão.
+    let pauses = 0;
+    const { client: c3, sleeps: sleeps3 } = fakeServer({
+      '/backend-api/conversations?': [
+        { status: 200, body: { items: page1, total: 30 } },
+        { status: 200, body: { items: page2, total: 30 } },
+      ],
+    });
+    for await (const _ of c3.listConversations(100, async () => void pauses++));
+    expect(pauses).toBe(1);
+    expect(sleeps3).toEqual([]);
+
     const few: string[] = [];
     const { client: c2, calls: calls2 } = fakeServer({ '/backend-api/conversations?': [{ status: 200, body: { items: page1, total: 30 } }] });
     for await (const it of c2.listConversations(3)) few.push(it.id);

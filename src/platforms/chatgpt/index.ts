@@ -1,10 +1,10 @@
 import type { Page } from 'playwright-core';
-import type { Conversation, ConversationRef, Extractor } from '../types.js';
+import type { Conversation, ConversationRef, Extractor, ListContext } from '../types.js';
 import { ChatgptClient, type RawResponse } from './api.js';
 import { conversationUrl, ORIGIN, parseConversation, parseConversationUrl, parseListItem } from './parse.js';
 
 const HOME = `${ORIGIN}/`;
-/** Pausa entre as páginas da listagem, como o delayMs padrão. */
+/** Pausa entre as páginas da listagem quando o sync não passa a dele (ex.: testes). */
 const PAGE_DELAY_MS: [number, number] = [2000, 5000];
 
 /** Garante que a página está no chatgpt.com, para o fetch ir com os cookies da sessão. */
@@ -65,8 +65,8 @@ export const chatgpt: Extractor = {
     return (await clientFor(page).refreshToken()) !== undefined;
   },
 
-  async *listConversations(page: Page, limit: number): AsyncIterable<ConversationRef> {
-    for await (const item of clientFor(page).listConversations(limit)) yield parseListItem(item);
+  async *listConversations(page: Page, limit: number, ctx?: ListContext): AsyncIterable<ConversationRef> {
+    for await (const item of clientFor(page).listConversations(limit, ctx?.pause)) yield parseListItem(item);
   },
 
   async fetchConversation(page: Page, ref: ConversationRef): Promise<Conversation> {
