@@ -43,12 +43,18 @@ export interface Conversation extends ConversationRef {
   truncated?: boolean;
 }
 
+/** O que o sync oferece à listagem. */
+export interface ListContext {
+  /** Pausa aleatória de `delayMs`; chamar entre requisições de páginas da lista. */
+  pause(): Promise<void>;
+}
+
 export interface Extractor {
   platform: Platform;
   /** URL inicial da plataforma. */
   home: string;
   isLoggedIn(page: Page): Promise<boolean>;
   /** Conversas da mais recente para a mais antiga. */
-  listConversations(page: Page, limit: number): AsyncIterable<ConversationRef>;
+  listConversations(page: Page, limit: number, ctx?: ListContext): AsyncIterable<ConversationRef>;
   fetchConversation(page: Page, ref: ConversationRef): Promise<Conversation>;
 }

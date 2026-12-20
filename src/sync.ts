@@ -66,8 +66,9 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
 
   // A listagem é preguiçosa; o limite só evita rolar a lista inteira à toa.
   const listLimit = opts.full ? Number.POSITIVE_INFINITY : limit + UNCHANGED_STOP_AFTER * 2;
+  const pause = () => sleep(minDelay + Math.floor(random() * (maxDelay - minDelay + 1)));
 
-  for await (const ref of extractor.listConversations(page, listLimit)) {
+  for await (const ref of extractor.listConversations(page, listLimit, { pause })) {
     const entry = getEntry(state, platform, ref.id);
     const formatCurrent = entry?.noteFormat === NOTE_FORMAT;
 
@@ -92,7 +93,7 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
       result.stoppedBy = 'limit';
       break;
     }
-    if (opened > 0) await sleep(minDelay + Math.floor(random() * (maxDelay - minDelay + 1)));
+    if (opened > 0) await pause();
     opened++;
 
     try {

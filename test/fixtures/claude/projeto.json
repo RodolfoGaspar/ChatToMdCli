@@ -1,0 +1,46 @@
+{
+  "uuid": "cccccccc-1111-4111-8111-000000000003",
+  "name": "",
+  "summary": "",
+  "model": "modelo-ficticio",
+  "created_at": "2026-12-01T18:30:00.000000Z",
+  "updated_at": "2026-12-01T18:45:00.000000Z",
+  "settings": {},
+  "is_starred": false,
+  "is_archived": false,
+  "is_temporary": false,
+  "project_uuid": "cccccccc-9999-4999-8999-000000000009",
+  "platform": "CLAUDE_AI",
+  "current_leaf_message_uuid": "cccccccc-2222-4222-8222-000000000002",
+  "chat_messages": [
+    {
+      "uuid": "cccccccc-2222-4222-8222-000000000001",
+      "text": "",
+      "content": [{ "type": "text", "text": "Resuma o relatório anexo em três tópicos, por favor, de forma bem objetiva e curta", "citations": [] }],
+      "sender": "human",
+      "index": 0,
+      "created_at": "2026-12-01T18:30:00.000000Z",
+      "updated_at": "2026-12-01T18:30:00.000000Z",
+      "truncated": false,
+      "attachments": [{ "id": "cccccccc-5555-4555-8555-000000000001", "file_name": "relatorio-ficticio.pdf", "file_size": 1234, "file_type": "pdf", "extracted_content": "Conteúdo fictício extraído que não deve aparecer." }],
+      "files": [{ "file_kind": "blob", "file_uuid": "cccccccc-6666-4666-8666-000000000001", "file_name": "planilha-ficticia.xlsx", "success": true }],
+      "sync_sources": [],
+      "parent_message_uuid": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "uuid": "cccccccc-2222-4222-8222-000000000002",
+      "text": "",
+      "content": [{ "type": "text", "text": "- Tópico um\n- Tópico dois\n- Tópico três\n\n```python\nprint(\"exemplo\")\n```", "citations": [] }],
+      "sender": "assistant",
+      "index": 1,
+      "created_at": "2026-12-01T18:30:30.000000Z",
+      "updated_at": "2026-12-01T18:30:30.000000Z",
+      "truncated": false,
+      "stop_reason": "end_turn",
+      "attachments": [],
+      "files": [],
+      "sync_sources": [],
+      "parent_message_uuid": "cccccccc-2222-4222-8222-000000000001"
+    }
+  ]
+}
