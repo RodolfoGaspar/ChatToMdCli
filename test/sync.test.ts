@@ -12,7 +12,7 @@ import { fakeConversation, tempDir } from './helpers.js';
 const page = {} as Page;
 
 /** Extrator fictício com conversas em memória, da mais recente para a mais antiga. */
-function fakeExtractor(convs: Conversation[], opts: { withUpdatedAt?: boolean; failIds?: string[] } = {}) {
+function fakeExtractor(convs: Conversation[], opts: { withUpdatedAt?: boolean; failIds?: string[]; pinnedIds?: string[] } = {}) {
   const fetched: string[] = [];
   const extractor: Extractor = {
     platform: 'claude',
@@ -22,6 +22,7 @@ function fakeExtractor(convs: Conversation[], opts: { withUpdatedAt?: boolean; f
       for (const c of convs.slice(0, limit)) {
         const ref: ConversationRef = { id: c.id, url: c.url };
         if (opts.withUpdatedAt) ref.updatedAt = c.updatedAt;
+        if (opts.pinnedIds?.includes(c.id)) ref.pinned = true;
         yield ref;
       }
     },
@@ -102,6 +103,18 @@ describe('syncPlatform', () => {
     const r = await t.run(extractor);
     expect(r).toMatchObject({ exported: 0, unchanged: 5, stoppedBy: 'unchanged' });
     expect(fetched).toEqual([]);
+  });
+
+  it('conversas fixadas sem mudança não contam para a parada', async () => {
+    const t = await setup();
+    const convs = makeConvs(12);
+    const pinnedIds = convs.slice(0, 5).map((c) => c.id);
+    await t.run(fakeExtractor(convs, { pinnedIds }).extractor);
+
+    convs[5] = { ...convs[5]!, messages: [{ role: 'user', markdown: 'nova' }] };
+    const r = await t.run(fakeExtractor(convs, { pinnedIds }).extractor);
+    // 5 fixadas + 5 seguidas depois da alterada.
+    expect(r).toMatchObject({ exported: 1, unchanged: 10, stoppedBy: 'unchanged' });
   });
 
   it('com updatedAt, exporta só as que mudaram', async () => {

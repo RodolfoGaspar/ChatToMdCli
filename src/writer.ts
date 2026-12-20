@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { access, readFile, rename, mkdir } from 'node:fs/promises';
+import { access, readFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { writeFileAtomic } from './fsutil.js';
+import { renameWithRetry, writeFileAtomic } from './fsutil.js';
 import { renderFrontmatter, toLocalDate, toLocalIso } from './markdown/frontmatter.js';
 import { PLATFORM_LABELS, type Conversation, type Platform } from './platforms/types.js';
 
@@ -153,7 +153,7 @@ export async function writeNote(opts: WriteNoteOptions): Promise<WriteNoteResult
       renamed = true;
       if (!opts.dryRun) {
         await mkdir(path.dirname(abs), { recursive: true });
-        await rename(prevAbs, abs);
+        await renameWithRetry(prevAbs, abs);
       }
     }
   }

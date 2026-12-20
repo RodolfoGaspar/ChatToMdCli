@@ -1,7 +1,8 @@
+import { gemini } from './gemini/index.js';
 import type { Extractor, Platform } from './types.js';
 
 /** Extratores implementados. Cada fase acrescenta a sua plataforma aqui. */
-export const EXTRACTORS: Partial<Record<Platform, Extractor>> = {};
+export const EXTRACTORS: Partial<Record<Platform, Extractor>> = { gemini };
 
 export const HOMES: Record<Platform, string> = {
   gemini: 'https://gemini.google.com/app',

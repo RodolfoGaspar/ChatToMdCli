@@ -4,7 +4,7 @@
 
 Ela abre um Chrome local com um perfil dedicado em que você já fez login, lê as conversas da sua conta e grava cada uma em um arquivo `.md` com frontmatter. Um arquivo de estado garante que só as conversas novas ou alteradas sejam regravadas.
 
-> **Status:** em desenvolvimento. Ainda não há extratores prontos.
+> **Status:** em desenvolvimento. O extrator do Gemini está implementado. Claude, ChatGPT e Perplexity ainda não.
 
 ## Avisos importantes
 
@@ -47,6 +47,11 @@ Feche a janela aberta pelo `login` antes de rodar o `sync`: dois Chromes não po
 
 - Exporta só o ramo ativo de conversas com mensagens editadas.
 - Imagens, anexos e blocos de raciocínio não são baixados na primeira versão.
+- Gemini:
+  - não informa datas, então a data da nota é a da primeira exportação;
+  - o nome do Gem não é exportado;
+  - relatórios do Deep Research entram no fim da nota, com a lista de fontes usadas, mas sem a numeração das citações no texto;
+  - documentos do Canvas e áudios aparecem só como uma marca com o título.
 - Mudanças de layout ou de API nas plataformas podem quebrar um extrator até que ele seja atualizado.
 
 ## Licença

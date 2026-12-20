@@ -44,6 +44,11 @@ function refUnchanged(ref: ConversationRef, entryUpdatedAt: string | null | unde
   return ref.updatedAt !== undefined && entryUpdatedAt !== undefined && entryUpdatedAt === ref.updatedAt;
 }
 
+/** As fixadas vêm antes das recentes, então não indicam que o resto da lista é antigo. */
+function countsForStop(ref: ConversationRef): boolean {
+  return ref.pinned !== true;
+}
+
 export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Promise<SyncResult> {
   const { config, state, extractor, page, log } = deps;
   const sleep = deps.sleep ?? defaultSleep;
@@ -74,7 +79,7 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
     if (skip) {
       result.unchanged++;
       if (opts.full) continue;
-      if (++streak >= UNCHANGED_STOP_AFTER) {
+      if (countsForStop(ref) && ++streak >= UNCHANGED_STOP_AFTER) {
         result.stoppedBy = 'unchanged';
         break;
       }
@@ -104,7 +109,7 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
           });
           await deps.persistState();
         }
-        if (++streak >= UNCHANGED_STOP_AFTER && !opts.full) {
+        if (countsForStop(ref) && ++streak >= UNCHANGED_STOP_AFTER && !opts.full) {
           result.stoppedBy = 'unchanged';
           break;
         }
