@@ -7,6 +7,7 @@ import { renderBody } from './writer.js';
 import { EXTRACTORS, HOMES } from './platforms/index.js';
 import { isPlatform, PLATFORMS, type Platform } from './platforms/types.js';
 import { loadState, saveState, type State } from './state.js';
+import { currentFailures, writeStatusNote, type PlatformFailure } from './status-note.js';
 import { syncPlatform } from './sync.js';
 
 function parsePlatform(value: string): Platform {
@@ -44,6 +45,16 @@ interface SyncCliOptions {
   dryRun?: boolean;
 }
 
+/** Uma falha ao gravar a nota de status não pode esconder o resultado do sync. */
+async function updateStatusNote(config: Config, failures: PlatformFailure[]): Promise<void> {
+  try {
+    const file = await writeStatusNote(config, failures);
+    if (file && failures.length > 0) log.warn(`Falhas registradas em ${file}.`);
+  } catch (err) {
+    log.error(`Não foi possível gravar a nota de status: ${(err as Error).message}`);
+  }
+}
+
 async function runSync(config: Config, state: State, opts: SyncCliOptions): Promise<boolean> {
   const platforms = opts.platform ? [opts.platform] : PLATFORMS.filter((p) => config.platforms[p].enabled);
   if (platforms.length === 0) {
@@ -52,7 +63,17 @@ async function runSync(config: Config, state: State, opts: SyncCliOptions): Prom
   }
 
   const persist = () => (opts.dryRun ? Promise.resolve() : saveState(config.stateFile, state));
-  const ctx = await launchBrowser({ profileDir: config.profileDir, headless: config.headless });
+  let ctx: Awaited<ReturnType<typeof launchBrowser>>;
+  try {
+    ctx = await launchBrowser({ profileDir: config.profileDir, headless: config.headless });
+  } catch (err) {
+    // Sem navegador, todas falham. O estado não é gravado: nenhuma plataforma
+    // chegou a rodar.
+    const at = new Date().toISOString();
+    const error = (err as Error).message;
+    if (!opts.dryRun) await updateStatusNote(config, platforms.map((platform) => ({ platform, at, error })));
+    throw err;
+  }
   let allOk = true;
   try {
     const page = ctx.pages()[0] ?? (await ctx.newPage());
@@ -75,7 +96,12 @@ async function runSync(config: Config, state: State, opts: SyncCliOptions): Prom
         log.info(
           `${platform}: ${r.exported} exportadas, ${r.unchanged} sem mudança, ${r.errors} erros (parou por: ${r.stoppedBy}).`,
         );
-        state.lastRuns[platform] = { at, ok: r.errors === 0, exported: r.exported };
+        state.lastRuns[platform] = {
+          at,
+          ok: r.errors === 0,
+          exported: r.exported,
+          error: r.errors > 0 ? `${r.errors} conversa(s) com falha; última: ${r.lastError}` : undefined,
+        };
         if (r.errors > 0) allOk = false;
       } catch (err) {
         allOk = false;
@@ -88,6 +114,7 @@ async function runSync(config: Config, state: State, opts: SyncCliOptions): Prom
   } finally {
     await ctx.close();
   }
+  if (!opts.dryRun) await updateStatusNote(config, currentFailures(config, state, platforms));
   return allOk;
 }
 

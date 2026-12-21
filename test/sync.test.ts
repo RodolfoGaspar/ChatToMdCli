@@ -191,7 +191,7 @@ describe('syncPlatform', () => {
 
     const t2 = await setup();
     const r2 = await t2.run(fakeExtractor(convs, { failIds: ids.slice(0, 4) }).extractor);
-    expect(r2).toMatchObject({ exported: 0, errors: 3, stoppedBy: 'errors' });
+    expect(r2).toMatchObject({ exported: 0, errors: 3, lastError: 'falha simulada', stoppedBy: 'errors' });
   });
 
   it('não inventa a data de criação quando a plataforma não informa', async () => {

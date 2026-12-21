@@ -35,6 +35,8 @@ export interface SyncResult {
   exported: number;
   unchanged: number;
   errors: number;
+  /** Mensagem da última falha, quando houve alguma. */
+  lastError?: string;
   stoppedBy: 'end' | 'unchanged' | 'limit' | 'errors';
 }
 
@@ -151,6 +153,7 @@ export async function syncPlatform(deps: SyncDeps, opts: SyncOptions = {}): Prom
       }
     } catch (err) {
       result.errors++;
+      result.lastError = (err as Error).message;
       log.error(`${platform}: falha em ${ref.url}: ${(err as Error).message}`);
       if (++consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
         result.stoppedBy = 'errors';
