@@ -1,0 +1,227 @@
+{
+  "title": "Pontes de uma cidade fictícia",
+  "create_time": 1765800000.123456,
+  "update_time": 1765800160.123456,
+  "mapping": {
+    "client-created-root": {
+      "id": "client-created-root",
+      "message": null,
+      "parent": null,
+      "children": [
+        "n-sistema"
+      ]
+    },
+    "n-sistema": {
+      "id": "n-sistema",
+      "message": {
+        "id": "n-sistema",
+        "author": {
+          "role": "system",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": null,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            ""
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "client-created-root",
+      "children": [
+        "n-u1"
+      ]
+    },
+    "n-u1": {
+      "id": "n-u1",
+      "message": {
+        "id": "n-u1",
+        "author": {
+          "role": "user",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800037.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "Qual é a ponte mais antiga da cidade?"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {},
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "n-sistema",
+      "children": [
+        "n-busca"
+      ]
+    },
+    "n-busca": {
+      "id": "n-busca",
+      "message": {
+        "id": "n-busca",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800075.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "code",
+          "language": "json",
+          "text": "{\"search_query\":[{\"q\":\"ponte mais antiga\"}]}",
+          "response_format_name": null
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-6"
+        },
+        "recipient": "xk3f9.busca",
+        "channel": "commentary"
+      },
+      "parent": "n-u1",
+      "children": [
+        "n-resultado"
+      ]
+    },
+    "n-resultado": {
+      "id": "n-resultado",
+      "message": {
+        "id": "n-resultado",
+        "author": {
+          "role": "tool",
+          "name": "xk3f9.busca",
+          "metadata": {}
+        },
+        "create_time": 1765800112.623456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "resultados da busca (internos)"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": "commentary"
+      },
+      "parent": "n-busca",
+      "children": [
+        "n-a1"
+      ]
+    },
+    "n-a1": {
+      "id": "n-a1",
+      "message": {
+        "id": "n-a1",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1765800150.123456,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "A ponte mais antiga de \ue200entity\ue202[\"city\",\"Lisboa Fictícia\",\"capital de exemplo\"]\ue201 foi inaugurada em 1901 \ue200cite\ue202turn0search0\ue201. Ela foi reformada duas vezes \ue200cite\ue202turn0search1\ue202turn0news2\ue201.\n\nUm dado antigo sem referência【3†fonte】 e um marcador solto \ue200cite\ue202turn9search9\ue201.\n\nUse `a . b` no código: o espaço antes do ponto é do texto.\n\nQuer que eu monte um roteiro de 3 dias?"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-ficticio-6",
+          "content_references": [
+            {
+              "matched_text": "\ue200cite\ue202turn0search0\ue201",
+              "start_idx": 103,
+              "end_idx": 122,
+              "type": "grouped_webpages",
+              "items": [
+                {
+                  "title": "Pontes [históricas]",
+                  "url": "https://example.com/pontes",
+                  "attribution": "example.com"
+                }
+              ],
+              "alt": null,
+              "safe_urls": []
+            },
+            {
+              "matched_text": "\ue200cite\ue202turn0search1\ue202turn0news2\ue201",
+              "type": "grouped_webpages",
+              "items": [
+                {
+                  "title": "",
+                  "url": "https://www.example.org/reforma",
+                  "attribution": "example.org"
+                },
+                {
+                  "title": "Jornal Fictício",
+                  "url": "https://news.example.net/ponte"
+                },
+                {
+                  "title": "Repetido",
+                  "url": "https://www.example.org/reforma"
+                }
+              ],
+              "alt": null
+            },
+            {
+              "matched_text": "Quer que eu monte um roteiro de 3 dias?",
+              "start_idx": 327,
+              "end_idx": 366,
+              "type": "followup_a",
+              "alt": null
+            },
+            {
+              "matched_text": " ",
+              "start_idx": 366,
+              "end_idx": 366,
+              "type": "sources_footnote",
+              "sources": []
+            }
+          ]
+        },
+        "recipient": "all",
+        "channel": "final"
+      },
+      "parent": "n-resultado",
+      "children": []
+    }
+  },
+  "moderation_results": [],
+  "current_node": "n-a1",
+  "conversation_id": "6a1f0c2e-0000-4000-8000-00000000b002",
+  "conversation_template_id": null,
+  "gizmo_id": null,
+  "gizmo_type": null,
+  "is_archived": false,
+  "default_model_slug": "auto",
+  "safe_urls": [],
+  "blocked_urls": []
+}

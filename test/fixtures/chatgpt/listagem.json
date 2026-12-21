@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "id": "6a1f0c2e-0000-4000-8000-00000000c003",
+      "title": "Média de vendas fictícias",
+      "create_time": "2026-12-15T12:00:00.123456Z",
+      "update_time": "2026-12-16T08:30:15.654321Z",
+      "pinned_time": null,
+      "gizmo_id": null,
+      "is_archived": false
+    },
+    {
+      "id": "6a1f0c2e-0000-4000-8000-00000000b002",
+      "title": "Pontes de uma cidade fictícia",
+      "create_time": "2026-12-14T10:00:00Z",
+      "update_time": "2026-12-15T09:00:00Z",
+      "pinned_time": "2026-12-15T09:05:00Z",
+      "gizmo_id": "g-p-ficticio",
+      "is_archived": false
+    }
+  ],
+  "total": 2,
+  "limit": 28,
+  "offset": 0
+}
