@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Extrator do Perplexity pela API interna do site (`/rest/thread/...`): um par pergunta/resposta por entrada, citações como notas de rodapé com a numeração reaproveitada para fontes repetidas, Deep Research como resposta do assistente e detecção de mudança pelo hash do Markdown. Conversas no endereço novo `/session/` e no antigo `/search/`.
 - Extrator do ChatGPT pela API interna do site: só o ramo ativo, código e saída da análise de dados, citações da busca trocadas pelos links, datas e modelo no frontmatter. Token novo a cada execução e de novo se a API responder 401; espera e tenta de novo quando ela responde 429.
 - Extrator do Claude pela API interna: só o ramo ativo de conversas editadas, ferramentas resumidas numa linha, anexos pelo nome, raciocínio de fora e nome do projeto no frontmatter. O sync é incremental por `updated_at` e a paginação da lista respeita `delayMs`.
 - Extrator do Gemini: listagem pela barra lateral, histórico completo por rolagem, código, tabelas, fórmulas e relatórios do Deep Research com as fontes usadas.
@@ -23,3 +24,4 @@
 ### Limites conhecidos
 
 - Conversas dentro de Gems foram testadas só com dados fictícios.
+- O Deep Research do Perplexity foi testado só com dados fictícios: a conta usada nos testes não tinha nenhum.
