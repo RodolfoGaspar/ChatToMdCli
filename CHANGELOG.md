@@ -21,6 +21,7 @@
 
 ### Corrigido
 
+- Dois `sync` ao mesmo tempo não apagam mais as entradas um do outro no arquivo de estado: uma trava (`state.json.lock`) faz o segundo sair com uma mensagem clara. O `check` usa a mesma trava, por causa do perfil do Chrome.
 - A gravação tenta de novo quando o Windows segura o arquivo por um instante.
 
 ### Limites conhecidos

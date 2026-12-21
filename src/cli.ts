@@ -2,6 +2,7 @@
 import { Command, InvalidArgumentError } from 'commander';
 import { launchBrowser, openLoginChrome } from './browser.js';
 import { DEFAULT_CONFIG_FILE, loadConfig, type Config } from './config.js';
+import { withStateLock } from './lock.js';
 import { log } from './log.js';
 import { renderBody } from './writer.js';
 import { EXTRACTORS, HOMES } from './platforms/index.js';
@@ -127,10 +128,13 @@ program
   .option('--dry-run', 'mostra o que faria, sem gravar nada')
   .action(async (opts: SyncCliOptions) => {
     const config = await loadConfig(configFile());
-    const state = await loadState(config.stateFile);
-    const total = Object.values(state.platforms).reduce((n, convs) => n + Object.keys(convs ?? {}).length, 0);
-    log.info(`Config carregada. Estado: ${total} conversas registradas.${opts.dryRun ? ' Modo dry-run.' : ''}`);
-    const ok = await runSync(config, state, opts);
+    // O dry-run também trava, porque usa o mesmo perfil do Chrome.
+    const ok = await withStateLock(config.stateFile, async () => {
+      const state = await loadState(config.stateFile);
+      const total = Object.values(state.platforms).reduce((n, convs) => n + Object.keys(convs ?? {}).length, 0);
+      log.info(`Config carregada. Estado: ${total} conversas registradas.${opts.dryRun ? ' Modo dry-run.' : ''}`);
+      return runSync(config, state, opts);
+    });
     if (!ok) process.exitCode = 1;
   });
 
@@ -160,17 +164,20 @@ program
     const extractor = EXTRACTORS[platform];
     if (!extractor) throw new Error(`${platform}: extrator ainda não implementado.`);
     const config = await loadConfig(configFile());
-    const ctx = await launchBrowser({ profileDir: config.profileDir, headless: config.headless });
-    try {
-      const page = ctx.pages()[0] ?? (await ctx.newPage());
-      const id = new URL(url).pathname.split('/').filter(Boolean).pop() ?? url;
-      const conv = await extractor.fetchConversation(page, { id, url });
-      console.log(`# ${conv.title}\n`);
-      if (conv.truncated) console.log('> histórico truncado\n');
-      console.log(renderBody(platform, conv));
-    } finally {
-      await ctx.close();
-    }
+    // Não mexe no estado, mas usa o mesmo perfil do Chrome que o sync.
+    await withStateLock(config.stateFile, async () => {
+      const ctx = await launchBrowser({ profileDir: config.profileDir, headless: config.headless });
+      try {
+        const page = ctx.pages()[0] ?? (await ctx.newPage());
+        const id = new URL(url).pathname.split('/').filter(Boolean).pop() ?? url;
+        const conv = await extractor.fetchConversation(page, { id, url });
+        console.log(`# ${conv.title}\n`);
+        if (conv.truncated) console.log('> histórico truncado\n');
+        console.log(renderBody(platform, conv));
+      } finally {
+        await ctx.close();
+      }
+    });
   });
 
 program.parseAsync().catch((err: unknown) => {
