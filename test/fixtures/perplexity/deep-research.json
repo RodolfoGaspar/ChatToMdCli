@@ -1,0 +1,52 @@
+{
+  "has_next_page": false,
+  "status": "success",
+  "thread_metadata": {
+    "title": "Relatório fictício sobre bicicletas elétricas",
+    "created_at": "2026-10-05T18:00:00.000000",
+    "updated_at": "2026-10-05T18:12:00.000000",
+    "is_ask_deep_research": true,
+    "mode": "3"
+  },
+  "entries": [
+    {
+      "uuid": "00000000-0000-4000-8000-0000000000d1",
+      "query_str": "Faça uma pesquisa aprofundada sobre a autonomia de bicicletas elétricas urbanas e o que mais pesa nela",
+      "mode": "RESEARCH",
+      "status": "COMPLETED",
+      "display_model": "pesquisa-ficticia",
+      "entry_created_datetime": "2026-10-05T15:00:00.000000-03:00",
+      "blocks": [
+        {
+          "intended_usage": "plan",
+          "plan_block": {
+            "progress": "DONE",
+            "goals": [
+              { "id": "1", "description": "Buscar dados de autonomia", "final": false },
+              { "id": "2", "description": "Comparar baterias", "final": true }
+            ]
+          }
+        },
+        {
+          "intended_usage": "ask_text",
+          "markdown_block": {
+            "progress": "DONE",
+            "answer": "# Autonomia de bicicletas elétricas urbanas\n\n## Resumo\n\nA autonomia típica fica entre **40 e 80 km**.[1][2]\n\n## Fatores\n\n| Fator | Peso |\n|---|---|\n| Bateria | alto |\n| Relevo | médio |\n\nO relevo reduz a autonomia em subidas longas.[3] A bateria continua sendo o fator principal.[1]\n\n## Conclusão\n\nEscolha a bateria pelo trajeto diário.[2]"
+          }
+        },
+        {
+          "intended_usage": "web_results",
+          "web_result_block": {
+            "progress": "DONE",
+            "web_results": [
+              { "name": "Baterias [teste] fictícias", "url": "https://bateria.example.org/autonomia" },
+              { "name": "", "url": "https://www.ciclo.example.org/urbano" },
+              { "name": "Relevo e consumo", "url": "https://relevo.example.org/subidas" },
+              { "name": "Fonte não citada", "url": "https://nao-citada.example.org/" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

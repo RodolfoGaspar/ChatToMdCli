@@ -4,7 +4,7 @@
 
 Ela abre um Chrome local com um perfil dedicado em que você já fez login, lê as conversas da sua conta e grava cada uma em um arquivo `.md` com frontmatter. Um arquivo de estado garante que só as conversas novas ou alteradas sejam regravadas.
 
-> **Status:** em desenvolvimento. Os extratores do Gemini, do Claude e do ChatGPT estão implementados. O Perplexity ainda não.
+> **Status:** em desenvolvimento. Os extratores do Gemini, do Claude, do ChatGPT e do Perplexity estão implementados.
 
 ## Avisos importantes
 
@@ -66,6 +66,14 @@ Feche a janela aberta pelo `login` antes de rodar o `sync`: dois Chromes não po
   - da análise de dados entram o código e a saída de texto; os gráficos viram marcador de imagem;
   - documentos do Canvas e conversas arquivadas não são exportados;
   - o nome do projeto ou do GPT não é exportado.
+- Perplexity:
+  - usa a API interna JSON que o próprio perplexity.ai usa (`/rest/thread/...`), chamada de dentro da página logada;
+  - cada pergunta e a sua resposta viram um par na nota; os passos de pesquisa e as perguntas relacionadas não entram;
+  - citações viram notas de rodapé `[^n]` com o link da fonte, e uma fonte repetida usa sempre o mesmo número; fontes não citadas não entram;
+  - o título é a primeira pergunta, limitada a 60 caracteres;
+  - relatórios do Deep Research entram como uma resposta comum;
+  - a mudança é detectada pelo conteúdo, então o `sync` abre cada conversa recente até achar 5 seguidas sem mudança;
+  - imagens, vídeos e anexos não são exportados.
 - Mudanças de layout ou de API nas plataformas podem quebrar um extrator até que ele seja atualizado.
 
 ## Licença

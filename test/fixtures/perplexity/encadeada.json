@@ -1,0 +1,93 @@
+{
+  "background_entries": [],
+  "has_next_page": false,
+  "next_cursor": null,
+  "status": "success",
+  "thread_metadata": {
+    "title": "Qual a melhor época para plantar tomate na horta de casa?",
+    "created_at": "2026-11-02T13:00:00.000000",
+    "updated_at": "2026-11-02T13:20:00.000000",
+    "is_ask_deep_research": false,
+    "mode": "1"
+  },
+  "entries": [
+    {
+      "uuid": "00000000-0000-4000-8000-0000000000e1",
+      "query_str": "Qual a melhor época para plantar tomate na horta de casa?",
+      "mode": "COPILOT",
+      "status": "COMPLETED",
+      "display_model": "modelo-ficticio-a",
+      "entry_created_datetime": "2026-11-02T10:00:00.000000-03:00",
+      "blocks": [
+        { "intended_usage": "plan", "plan_block": { "progress": "DONE", "goals": [{ "id": "1", "description": "passo interno que não entra na nota", "final": true }] } },
+        { "intended_usage": "ask_text_0_markdown", "markdown_block": { "progress": "DONE", "chunks": ["Rascunho que não deve aparecer."], "answer": "Rascunho que não deve aparecer." } },
+        {
+          "intended_usage": "ask_text",
+          "markdown_block": {
+            "progress": "DONE",
+            "chunks": ["Na maior parte do Brasil, "],
+            "answer": "Na maior parte do Brasil, o tomate vai bem entre **agosto e outubro**.[1][1]\n\n- Prefira sol pleno.\u00a0[2]\n- Regue sem molhar as folhas.[3]\n\nFonte inexistente não vira nota.[9]"
+          }
+        },
+        { "intended_usage": "pro_search_steps", "plan_block": { "progress": "DONE", "goals": [] } },
+        {
+          "intended_usage": "web_results",
+          "web_result_block": {
+            "progress": "DONE",
+            "web_results": [
+              { "name": "Guia fictício da horta", "url": "https://horta.example.org/tomate", "snippet": "…" },
+              { "name": "Sol e hortaliças", "url": "https://sol.example.org/", "snippet": "…" },
+              { "name": "Rega sem fungos", "url": "https://rega.example.org/folhas", "snippet": "…" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-4000-8000-0000000000e2",
+      "query_str": "E em vaso, no apartamento?",
+      "mode": "COPILOT",
+      "status": "COMPLETED",
+      "display_model": "modelo-ficticio-a",
+      "entry_created_datetime": "2026-11-02T10:10:00.000000-03:00",
+      "blocks": [
+        {
+          "intended_usage": "ask_text",
+          "markdown_block": {
+            "answer": "Use um vaso de **20 litros** ou mais.[2] A rega pode ser diária no verão.[1]\n\n```python\nlista[1] = 'não é citação'\n```\n\nE `x[2]` também não."
+          }
+        },
+        {
+          "intended_usage": "web_results",
+          "web_result_block": {
+            "web_results": [
+              { "name": "Rega sem fungos", "url": "https://rega.example.org/folhas" },
+              { "name": "Vasos grandes", "url": "https://vasos.example.org/tamanhos" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-4000-8000-0000000000e3",
+      "query_str": "Resuma em uma frase.",
+      "mode": "COPILOT",
+      "status": "COMPLETED",
+      "display_model": "modelo-ficticio-b",
+      "entry_created_datetime": "2026-11-02T10:20:00.000000-03:00",
+      "blocks": [
+        { "intended_usage": "ask_text", "markdown_block": { "answer": "Plante de agosto a outubro, com sol pleno e vaso grande.[1][2]" } },
+        {
+          "intended_usage": "sources_answer_mode",
+          "sources_mode_block": {
+            "answer_mode_type": "SOURCES",
+            "web_results": [
+              { "name": "Guia fictício da horta", "url": "https://horta.example.org/tomate" },
+              { "name": "Vasos grandes", "url": "https://vasos.example.org/tamanhos" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
