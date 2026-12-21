@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "00000000-0000-4000-8000-00000000a001",
+    "uuid": "00000000-0000-4000-8000-00000000a001",
+    "title": "Qual a melhor época para plantar tomate na horta de casa?",
+    "query_str": "Qual a melhor época para plantar tomate na horta de casa?",
+    "mode": "copilot",
+    "last_query_datetime": "2026-11-02T13:20:00.000000",
+    "query_count": 3
+  },
+  {
+    "slug": "00000000-0000-4000-8000-00000000a002",
+    "uuid": "00000000-0000-4000-8000-00000000a002",
+    "title": "Faça uma pesquisa aprofundada sobre a autonomia de bicicletas elétricas urbanas e o que mais pesa nela",
+    "query_str": "Faça uma pesquisa aprofundada sobre a autonomia de bicicletas elétricas urbanas e o que mais pesa nela",
+    "mode": "research",
+    "last_query_datetime": "2026-10-05T18:12:00.000000",
+    "query_count": 1
+  },
+  {
+    "uuid": "00000000-0000-4000-8000-00000000a003",
+    "title": null,
+    "query_str": "",
+    "mode": "concise",
+    "last_query_datetime": null
+  },
+  { "title": "sem id, ignorada" }
+]
