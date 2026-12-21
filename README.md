@@ -45,6 +45,28 @@ Cada nota leva o título da conversa (`Título.md`). Se já houver outra nota co
 
 Feche a janela aberta pelo `login` antes de rodar o `sync`: dois Chromes não podem usar o mesmo perfil ao mesmo tempo.
 
+Só um `sync` ou `check` roda por vez. Enquanto um deles está em andamento, uma trava (`state.json.lock`, ao lado do arquivo de estado) faz o segundo sair com erro, sem alterar nada. Se uma execução for interrompida, a próxima reconhece a trava abandonada e a remove.
+
+### Avisos de falha
+
+Se alguma plataforma falhar (sessão expirada ou site alterado, por exemplo), o `sync` grava a nota `_chat2md-status.md` com o erro e a data. Ela fica na pasta acima das pastas das plataformas: com o `outputFolder` padrão, `AI/_chat2md-status.md`. Quando as falhas são resolvidas, o próximo `sync` atualiza a nota. O `--dry-run` não mexe nela.
+
+## Agendamento no Windows
+
+`scripts/register-task.ps1` registra a tarefa "chat2md sync" no Agendador de Tarefas, para rodar todo dia às 23:00:
+
+```powershell
+npm run build
+powershell -ExecutionPolicy Bypass -File scripts\register-task.ps1 -WhatIf      # só mostra o que faria
+powershell -ExecutionPolicy Bypass -File scripts\register-task.ps1 -At 21:30    # registra em outro horário
+```
+
+- A tarefa roda só com você conectado ao Windows, porque o Chrome abre uma janela. Se o PC estava desligado no horário, ela roda depois.
+- Ela usa a pasta em que o repositório está. Se você mover a pasta ou o Node.js, rode o script de novo.
+- A saída fica em `%LOCALAPPDATA%\chat2md\sync.log`.
+- Se outro `sync` estiver rodando no horário, o agendado sai com erro (registrado no `sync.log`) e tenta de novo só no dia seguinte.
+- Para remover: `Unregister-ScheduledTask -TaskName "chat2md sync"`.
+
 ## Limitações
 
 - Exporta só o ramo ativo de conversas com mensagens editadas.

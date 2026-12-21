@@ -2,11 +2,13 @@
 import { Command, InvalidArgumentError } from 'commander';
 import { launchBrowser, openLoginChrome } from './browser.js';
 import { DEFAULT_CONFIG_FILE, loadConfig, type Config } from './config.js';
+import { withStateLock } from './lock.js';
 import { log } from './log.js';
 import { renderBody } from './writer.js';
 import { EXTRACTORS, HOMES } from './platforms/index.js';
 import { isPlatform, PLATFORMS, type Platform } from './platforms/types.js';
 import { loadState, saveState, type State } from './state.js';
+import { currentFailures, writeStatusNote, type PlatformFailure } from './status-note.js';
 import { syncPlatform } from './sync.js';
 
 function parsePlatform(value: string): Platform {
@@ -44,6 +46,16 @@ interface SyncCliOptions {
   dryRun?: boolean;
 }
 
+/** Uma falha ao gravar a nota de status não pode esconder o resultado do sync. */
+async function updateStatusNote(config: Config, failures: PlatformFailure[]): Promise<void> {
+  try {
+    const file = await writeStatusNote(config, failures);
+    if (file && failures.length > 0) log.warn(`Falhas registradas em ${file}.`);
+  } catch (err) {
+    log.error(`Não foi possível gravar a nota de status: ${(err as Error).message}`);
+  }
+}
+
 async function runSync(config: Config, state: State, opts: SyncCliOptions): Promise<boolean> {
   const platforms = opts.platform ? [opts.platform] : PLATFORMS.filter((p) => config.platforms[p].enabled);
   if (platforms.length === 0) {
@@ -52,7 +64,17 @@ async function runSync(config: Config, state: State, opts: SyncCliOptions): Prom
   }
 
   const persist = () => (opts.dryRun ? Promise.resolve() : saveState(config.stateFile, state));
-  const ctx = await launchBrowser({ profileDir: config.profileDir, headless: config.headless });
+  let ctx: Awaited<ReturnType<typeof launchBrowser>>;
+  try {
+    ctx = await launchBrowser({ profileDir: config.profileDir, headless: config.headless });
+  } catch (err) {
+    // Sem navegador, todas falham. O estado não é gravado: nenhuma plataforma
+    // chegou a rodar.
+    const at = new Date().toISOString();
+    const error = (err as Error).message;
+    if (!opts.dryRun) await updateStatusNote(config, platforms.map((platform) => ({ platform, at, error })));
+    throw err;
+  }
   let allOk = true;
   try {
     const page = ctx.pages()[0] ?? (await ctx.newPage());
@@ -75,7 +97,12 @@ async function runSync(config: Config, state: State, opts: SyncCliOptions): Prom
         log.info(
           `${platform}: ${r.exported} exportadas, ${r.unchanged} sem mudança, ${r.errors} erros (parou por: ${r.stoppedBy}).`,
         );
-        state.lastRuns[platform] = { at, ok: r.errors === 0, exported: r.exported };
+        state.lastRuns[platform] = {
+          at,
+          ok: r.errors === 0,
+          exported: r.exported,
+          error: r.errors > 0 ? `${r.errors} conversa(s) com falha; última: ${r.lastError}` : undefined,
+        };
         if (r.errors > 0) allOk = false;
       } catch (err) {
         allOk = false;
@@ -88,6 +115,7 @@ async function runSync(config: Config, state: State, opts: SyncCliOptions): Prom
   } finally {
     await ctx.close();
   }
+  if (!opts.dryRun) await updateStatusNote(config, currentFailures(config, state, platforms));
   return allOk;
 }
 
@@ -100,10 +128,13 @@ program
   .option('--dry-run', 'mostra o que faria, sem gravar nada')
   .action(async (opts: SyncCliOptions) => {
     const config = await loadConfig(configFile());
-    const state = await loadState(config.stateFile);
-    const total = Object.values(state.platforms).reduce((n, convs) => n + Object.keys(convs ?? {}).length, 0);
-    log.info(`Config carregada. Estado: ${total} conversas registradas.${opts.dryRun ? ' Modo dry-run.' : ''}`);
-    const ok = await runSync(config, state, opts);
+    // O dry-run também trava, porque usa o mesmo perfil do Chrome.
+    const ok = await withStateLock(config.stateFile, async () => {
+      const state = await loadState(config.stateFile);
+      const total = Object.values(state.platforms).reduce((n, convs) => n + Object.keys(convs ?? {}).length, 0);
+      log.info(`Config carregada. Estado: ${total} conversas registradas.${opts.dryRun ? ' Modo dry-run.' : ''}`);
+      return runSync(config, state, opts);
+    });
     if (!ok) process.exitCode = 1;
   });
 
@@ -133,17 +164,20 @@ program
     const extractor = EXTRACTORS[platform];
     if (!extractor) throw new Error(`${platform}: extrator ainda não implementado.`);
     const config = await loadConfig(configFile());
-    const ctx = await launchBrowser({ profileDir: config.profileDir, headless: config.headless });
-    try {
-      const page = ctx.pages()[0] ?? (await ctx.newPage());
-      const id = new URL(url).pathname.split('/').filter(Boolean).pop() ?? url;
-      const conv = await extractor.fetchConversation(page, { id, url });
-      console.log(`# ${conv.title}\n`);
-      if (conv.truncated) console.log('> histórico truncado\n');
-      console.log(renderBody(platform, conv));
-    } finally {
-      await ctx.close();
-    }
+    // Não mexe no estado, mas usa o mesmo perfil do Chrome que o sync.
+    await withStateLock(config.stateFile, async () => {
+      const ctx = await launchBrowser({ profileDir: config.profileDir, headless: config.headless });
+      try {
+        const page = ctx.pages()[0] ?? (await ctx.newPage());
+        const id = new URL(url).pathname.split('/').filter(Boolean).pop() ?? url;
+        const conv = await extractor.fetchConversation(page, { id, url });
+        console.log(`# ${conv.title}\n`);
+        if (conv.truncated) console.log('> histórico truncado\n');
+        console.log(renderBody(platform, conv));
+      } finally {
+        await ctx.close();
+      }
+    });
   });
 
 program.parseAsync().catch((err: unknown) => {

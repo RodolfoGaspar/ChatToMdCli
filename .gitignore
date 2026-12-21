@@ -13,6 +13,8 @@ chrome-profile/
 user-data-dir/
 state.json
 *.state.json
+state.json.lock*
+*.state.json.lock*
 cookies*.json
 storage-state*.json
 
